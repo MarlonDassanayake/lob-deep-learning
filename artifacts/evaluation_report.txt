@@ -1,0 +1,84 @@
+==============================================================================
+EVALUATION REPORT — Deep Learning for Limit Order Book Price Prediction
+==============================================================================
+
+Dataset
+  source            : XNAS.ITCH (Nasdaq TotalView-ITCH via Databento)
+  symbol / session  : AAPL  2024-01-09 (regular session, UTC)
+  updates used      : 3,487,834 10-level snapshot rows (3.49M) — one per MBO book event
+                      applied by the C++ engine replay (after 60s warm-up drop)
+
+Labelling (event-time, smoothed mid-price direction)
+  horizon h         : 100 events ahead (mean of mid over next h events)
+  past window k     : 100 events (mean of mid over past k events)
+  threshold alpha   : calibrated per fold on TRAIN ONLY (target flat fraction 0.34); values per fold below
+  median event gap  : 0.03 ms -> h = 100 events ~ 3 ms of median event time
+
+Model input / split
+  input window      : 100 snapshots x 40-dim book grid + 14 engineered features per step
+  walk-forward      : 4 expanding-window folds, embargo 200 events (>= horizon 100 + window 100)
+  anchor stride     : train 5, eval 5 (identical for model and baseline)
+
+Hardware / training
+  device            : Tesla T4
+  torch             : 2.11.0+cu128  (CUDA available: True)
+  CNN-LSTM params   : 147,491
+  seed              : 7
+
+------------------------------------------------------------------------------
+FOLD 0   train rows [0, 1,883,050)  val [1,883,250, 2,092,500)  test [2,092,700, 2,441,483)
+         train UTC 14:31:00 .. 18:02:03
+         test  UTC 18:28:13 .. 19:09:52
+         alpha = 1.573e-05   train samples = 376,591   test samples = 69,757
+         test class counts: down=21,620, flat=25,756, up=22,381
+         majority-class accuracy :  36.92 %
+         logistic regression     : acc  62.37 %   bal-acc  62.91 %   macro-F1 0.6299
+         CNN-LSTM                : acc  63.41 %   bal-acc  63.57 %   macro-F1 0.6413   (best epoch 1, 375s)
+------------------------------------------------------------------------------
+FOLD 1   train rows [0, 2,196,954)  val [2,197,154, 2,441,283)  test [2,441,483, 2,790,267)
+         train UTC 14:31:00 .. 18:35:25
+         test  UTC 19:09:52 .. 19:55:14
+         alpha = 1.530e-05   train samples = 439,371   test samples = 69,757
+         test class counts: down=23,627, flat=22,402, up=23,728
+         majority-class accuracy :  34.02 %
+         logistic regression     : acc  64.25 %   bal-acc  64.10 %   macro-F1 0.6456
+         CNN-LSTM                : acc  65.59 %   bal-acc  65.57 %   macro-F1 0.6613   (best epoch 1, 441s)
+------------------------------------------------------------------------------
+FOLD 2   train rows [0, 2,510,860)  val [2,511,060, 2,790,067)  test [2,790,267, 3,139,050)
+         train UTC 14:31:00 .. 19:17:29
+         test  UTC 19:55:14 .. 20:40:08
+         alpha = 1.519e-05   train samples = 502,153   test samples = 69,757
+         test class counts: down=22,192, flat=24,717, up=22,848
+         majority-class accuracy :  35.43 %
+         logistic regression     : acc  66.15 %   bal-acc  66.43 %   macro-F1 0.6669
+         CNN-LSTM                : acc  68.45 %   bal-acc  68.51 %   macro-F1 0.6911   (best epoch 0, 406s)
+------------------------------------------------------------------------------
+FOLD 3   train rows [0, 2,824,765)  val [2,824,965, 3,138,850)  test [3,139,050, 3,487,834)
+         train UTC 14:31:00 .. 20:01:10
+         test  UTC 20:40:08 .. 20:59:59
+         alpha = 1.531e-05   train samples = 564,934   test samples = 69,737
+         test class counts: down=21,025, flat=26,376, up=22,336
+         majority-class accuracy :  37.82 %
+         logistic regression     : acc  65.38 %   bal-acc  66.42 %   macro-F1 0.6572
+         CNN-LSTM                : acc  68.85 %   bal-acc  69.22 %   macro-F1 0.6934   (best epoch 0, 452s)
+------------------------------------------------------------------------------
+
+POOLED WALK-FORWARD TEST SET (all folds concatenated, strictly out-of-sample)
+  test samples               : 279,008
+  class counts               : down=88,464, flat=99,251, up=91,293
+  majority-class accuracy    :  35.57 %
+  logistic regression        :  64.54 %   (bal-acc  64.90 %, macro-F1 0.6500)
+  CNN-LSTM                   :  66.57 %   (bal-acc  66.67 %, macro-F1 0.6719)
+
+  CNN-LSTM confusion matrix (pooled test):
+                 pred down   pred flat     pred up
+    true down       59,448      25,944       3,072
+    true flat       16,267      63,102      19,882
+    true up          2,431      25,665      63,197
+
+  Logistic-regression confusion matrix (pooled test):
+                 pred down   pred flat     pred up
+    true down       62,514      23,066       2,884
+    true flat       21,959      53,944      23,348
+    true up          2,865      24,823      63,605
+==============================================================================

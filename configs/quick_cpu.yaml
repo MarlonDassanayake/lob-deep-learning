@@ -1,0 +1,31 @@
+# Smoke-test config: verifies the full pipeline end-to-end on a CPU in
+# minutes by striding aggressively.  NOT the source of any reported number.
+snapshots_bin: data/aapl_20240109.snapshots.bin
+symbol: AAPL
+session_date: "2024-01-09"
+warmup_drop_s: 60.0
+
+horizon_events: 100
+past_window_events: 100
+label_threshold_target_flat: 0.34
+
+seq_len: 100
+train_stride: 400
+eval_stride: 400
+
+n_folds: 2
+first_test_frac: 0.6
+val_frac: 0.1
+embargo_events: 200
+
+batch_size: 128
+epochs: 2
+lr: 0.001
+weight_decay: 0.00001
+patience: 2
+num_workers: 2
+seed: 7
+device: cpu
+
+baseline_max_iter: 100
+out_dir: artifacts_quick

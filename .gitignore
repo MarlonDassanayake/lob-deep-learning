@@ -1,0 +1,20 @@
+# market data is never committed (licensing + size)
+data/
+*.dbn
+*.bin
+*.bin.zst
+
+# run artifacts
+artifacts*/
+integration/*.ts
+integration/*.onnx
+cpp/build/
+
+# python
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.venv/
+
+# misc
+.DS_Store

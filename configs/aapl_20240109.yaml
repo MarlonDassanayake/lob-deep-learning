@@ -1,0 +1,31 @@
+# Full run — AAPL 2024-01-09, all 3.58M updates.  Intended for a CUDA GPU
+# (Colab T4 or better); see notebooks/train_colab.ipynb.
+snapshots_bin: data/aapl_20240109.snapshots.bin
+symbol: AAPL
+session_date: "2024-01-09"
+warmup_drop_s: 60.0
+
+horizon_events: 100
+past_window_events: 100
+label_threshold_target_flat: 0.34
+
+seq_len: 100
+train_stride: 5
+eval_stride: 5
+
+n_folds: 4
+first_test_frac: 0.6
+val_frac: 0.1
+embargo_events: 200
+
+batch_size: 256
+epochs: 15
+lr: 0.001
+weight_decay: 0.00001
+patience: 3
+num_workers: 2
+seed: 7
+device: auto
+
+baseline_max_iter: 200
+out_dir: artifacts
